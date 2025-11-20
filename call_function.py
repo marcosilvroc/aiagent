@@ -1,5 +1,6 @@
 from google.genai import types
 
+from config import WORKING_DIR
 from functions.get_file_content import get_file_content, schema_get_file_content
 from functions.get_files_info import get_files_info, schema_get_files_info
 from functions.run_python_file import run_python_file, schema_run_python_file
@@ -33,7 +34,7 @@ def call_function(function_call_part, verbose=False):
 
         function_name = function_call_part.name
         kwargs = dict(function_call_part.args)
-        kwargs["working_directory"] = "./calculator"
+        kwargs["working_directory"] = WORKING_DIR
 
         if function_name not in FUNCTIONS:
             return types.Content(

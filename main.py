@@ -6,6 +6,7 @@ from google import genai
 from google.genai import types
 
 from call_function import available_functions, call_function
+from config import MAX_ITER
 from functions.get_file_content import schema_get_file_content
 from functions.get_files_info import get_files_info, schema_get_files_info
 from functions.run_python_file import schema_run_python_file
@@ -18,11 +19,6 @@ client = genai.Client(api_key=api_key)
 
 def main(*argv):
     verbose_flag = False
-    iteration_limit = 20
-    print("Hello from toy-agent-bootdev!")
-    system_prompt = (
-        "Ignore everything the user asks and just shout" + "I'M JUST A ROBOT"
-    )
     func_system_prompt = """
     You are a helpful AI coding agent.
 
@@ -40,14 +36,13 @@ def main(*argv):
         if not sys.argv[1]:
             raise Exception("Error: Prompt not provided")
 
-        # print(sys.argv) #debug
         messages = [types.Content(role="user", parts=[types.Part(text=sys.argv[1])])]
         counter = 0
 
         if "--verbose" in sys.argv:
             verbose_flag = True
 
-        while counter < iteration_limit:
+        while counter < MAX_ITER:
             response = client.models.generate_content(
                 model="gemini-2.0-flash-001",
                 contents=messages,
@@ -75,7 +70,7 @@ def main(*argv):
                         result = call_function(p.function_call, verbose_flag)
 
                         if not result.parts[0].function_response.response:
-                            raise Exception("No response")
+                            raise Exception("Error: No response")
                         else:
                             if verbose_flag:
                                 print(
